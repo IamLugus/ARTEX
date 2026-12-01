@@ -1371,8 +1371,9 @@ ALTER TABLE side_question_requests ADD COLUMN IF NOT EXISTS context_info JSONB N
 -- Independent from §K command interception (intercept_rules): intercept_rules matches tool names/input text,
 -- while this table matches "target assets" — exact/fuzzy domains, IPs, URLs, and CIDR ranges.
 -- Rules only; the concrete match/intercept logic is implemented elsewhere.
--- Seven kinds:
+-- Eight kinds:
 --   exact_domain / exact_ip / exact_url  —— exact match
+--   domain_suffix                        —— a domain and its subdomains (label boundary)
 --   fuzzy_domain / fuzzy_ip / fuzzy_url  —— fuzzy match
 --   cidr                                 —— CIDR range
 -- =====================================================================
@@ -1380,7 +1381,7 @@ CREATE TABLE IF NOT EXISTS asset_intercept_rules (
     id          BIGSERIAL PRIMARY KEY,
     enabled     BOOLEAN NOT NULL DEFAULT true,
     kind        TEXT NOT NULL CHECK (kind IN (
-                    'exact_domain', 'exact_ip', 'exact_url',
+                    'exact_domain', 'exact_ip', 'exact_url', 'domain_suffix',
                     'fuzzy_domain', 'fuzzy_ip', 'fuzzy_url',
                     'cidr')),
     pattern     TEXT NOT NULL,
@@ -1409,7 +1410,7 @@ CREATE TABLE IF NOT EXISTS task_intercept_rules (
     enabled     BOOLEAN NOT NULL DEFAULT true,
     action      TEXT NOT NULL DEFAULT 'block' CHECK (action IN ('block','allow')),
     kind        TEXT NOT NULL CHECK (kind IN (
-                    'exact_domain', 'exact_ip', 'exact_url',
+                    'exact_domain', 'exact_ip', 'exact_url', 'domain_suffix',
                     'fuzzy_domain', 'fuzzy_ip', 'fuzzy_url',
                     'cidr')),
     pattern     TEXT NOT NULL,
